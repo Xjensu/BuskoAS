@@ -1,3 +1,6 @@
+
+    
+  
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,11 +15,37 @@ public class ShiftPlan {
 
     public String create(List<Brigade> brigades, int required, Path output)
             throws IOException {
+        if (brigades == null) {
+            throw new IllegalArgumentException("Требуется список бригад");
+        }
+        if (required < 0) {
+            throw new IllegalArgumentException("Количество бригад не может быть отрицательным");
+        }
+        if (output == null) {
+            throw new IllegalArgumentException("Требуется путь к файлу наряда");
+        }
+
         List<Brigade> eligible = new ArrayList<>();
+        int number = 0;
         for (Brigade brigade : brigades) {
-            if (brigade.admitted() && !(brigade.hours() > MAX_HOURS)) {
+            number++;
+            if (brigade == null) {
+                throw new IllegalArgumentException("Отсутствует бригада №" + number);
+            }
+            if (brigade.surname() == null || brigade.surname().isBlank()) {
+                throw new IllegalArgumentException("Не указана фамилия бригады №" + number);
+            }
+            if (!Double.isFinite(brigade.hours()) || brigade.hours() < 0) {
+                throw new IllegalArgumentException("Недопустимая длительность смены бригады №"
+                        + number + ": " + brigade.hours());
+            }
+            if (brigade.admitted() && brigade.hours() <= MAX_HOURS) {
                 eligible.add(brigade);
             }
+        }
+        if (required > eligible.size()) {
+            throw new IllegalArgumentException("Требуется бригад: " + required
+                    + ", доступно: " + eligible.size());
         }
 
         StringBuilder plan = new StringBuilder();
@@ -25,13 +54,13 @@ public class ShiftPlan {
         }
 
         String result = plan.toString();
-        journal.add("Наряд сформирован: " + result);
         Files.writeString(output, result);
+        journal.add("Наряд сформирован: " + result);
         return result;
     }
 
     public List<String> journal() {
-        return journal;
+        return List.copyOf(journal);
     }
 
     public static void main(String[] args) throws IOException {
@@ -47,3 +76,5 @@ public class ShiftPlan {
         System.out.println("Файл: " + output.toAbsolutePath());
     }
 }
+
+
