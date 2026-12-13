@@ -1,0 +1,40 @@
+@startuml
+title Factory Method: создание контейнеров
+skinparam classAttributeIconSize 0
+interface Container {
+  +description() : String
+  +capacityTons() : double
+}
+abstract class BaseContainer {
+  -capacity : double
+  +capacityTons() : double
+}
+interface ContainerCreator {
+  +createContainer(capacityTons : double) : Container
+}
+class DryContainer
+class ReeferContainer
+class TankContainer
+class OpenTopContainer
+class DryContainerCreator
+class ReeferContainerCreator
+class TankContainerCreator
+class OpenTopContainerCreator
+class FactoryAfter
+Container <|.. BaseContainer
+BaseContainer <|-- DryContainer
+BaseContainer <|-- ReeferContainer
+BaseContainer <|-- TankContainer
+BaseContainer <|-- OpenTopContainer
+ContainerCreator <|.. DryContainerCreator
+ContainerCreator <|.. ReeferContainerCreator
+ContainerCreator <|.. TankContainerCreator
+ContainerCreator <|.. OpenTopContainerCreator
+DryContainerCreator ..> DryContainer : создаёт
+ReeferContainerCreator ..> ReeferContainer : создаёт
+TankContainerCreator ..> TankContainer : создаёт
+OpenTopContainerCreator ..> OpenTopContainer : создаёт
+ContainerCreator ..> Container : возвращает
+FactoryAfter ..> ContainerCreator : использует
+FactoryAfter ..> Container : использует
+@enduml
