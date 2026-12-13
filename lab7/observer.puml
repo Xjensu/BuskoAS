@@ -1,0 +1,35 @@
+@startuml
+title Observer: прибытие контейнера
+skinparam classAttributeIconSize 0
+interface ArrivalListener {
+  +onContainerArrived(terminalName : String, containerNumber : String) : void
+}
+class ContainerTerminal {
+  -terminalName : String
+  -listeners : List<ArrivalListener>
+  ~addListener(listener : ArrivalListener) : void
+  ~removeListener(listener : ArrivalListener) : void
+  ~containerArrived(containerNumber : String) : void
+}
+abstract class RecordingListener {
+  -events : List<String>
+  -messages : List<String>
+  -deliveryOrder : List<String>
+  #record(name, terminal, number, message) : void
+  ~events() : List<String>
+  ~messages() : List<String>
+}
+class DisplayListener
+class JournalListener
+class MailingListener
+class SystemListener
+class ObserverAfter
+ContainerTerminal "1" o-- "0..*" ArrivalListener : уведомляет
+ArrivalListener <|.. RecordingListener
+RecordingListener <|-- DisplayListener
+RecordingListener <|-- JournalListener
+RecordingListener <|-- MailingListener
+RecordingListener <|-- SystemListener
+ObserverAfter ..> ContainerTerminal
+ObserverAfter ..> ArrivalListener
+@enduml
